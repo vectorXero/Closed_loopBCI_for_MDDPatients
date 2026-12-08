@@ -4,6 +4,8 @@
 #
 # License: BSD (3-clause)
 
+import math
+
 import mne
 import numpy as np
 import matplotlib.pyplot as plt
@@ -53,9 +55,29 @@ delta_epochs_psd_avg= np.mean(delta_epochs_psd.get_data(), axis=0)
 beta_epochs_psd_avg= np.mean(beta_epochs_psd.get_data(), axis=0)
 theta_epochs_psd_avg= np.mean(theta_epochs_psd.get_data(), axis=0)
 
-f3_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('F3')])
+fp1_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('Fp1')])
+fp2_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('Fp2')])
+f7_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('F7')])
+f3_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('F3')])
+fz_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('Fz')])
+f4_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('F4')])
+f8_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('F8')])
+fc3_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('FC3')])
+fcz_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('FCz')])
+fc4_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('FC4')])
+t7_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('T7')])
+c3_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('C3')])
+cz_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('Cz')])
+c4_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('C4')])
+t8_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('T8')])
+cp3_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('CP3')])
+cpz_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('CPz')])
+cp4_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('CP4')])
 
-print("f3 average alpha power", f3_alpha)
+
+print("Fp1-Fp2 Theta Assymetry Feature", math.log(fp1_theta)-math.log(fp2_theta))
+
+print("All Channels", raw.ch_names)
 
 
 ###############################
