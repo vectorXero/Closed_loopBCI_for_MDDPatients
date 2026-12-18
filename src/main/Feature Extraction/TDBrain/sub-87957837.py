@@ -232,49 +232,164 @@ conn_overall_theta= spectral_connectivity_epochs(
     mt_adaptive=False,
     n_jobs=1
 )
-dpli_matrix = conn_frontal_alpha.get_data(output="dense").squeeze()
+dpli_matrix_FA = conn_frontal_alpha.get_data(output="dense").squeeze()
 
-full_matrix=dpli_matrix+dpli_matrix.T
+full_matrix_FA=dpli_matrix_FA+dpli_matrix_FA.T
 
-# Get indices of the lower triangle (excluding the diagonal)
-tril_idx = np.tril_indices_from(full_matrix, k=-1)
+tril_idx_FA = np.tril_indices_from(full_matrix_FA, k=-1)
 
-# 1D feature vector of the 45 unique channel-pair dPLI values
-frontal_dpli_features = full_matrix[tril_idx]
+#FA Connectivity
+frontal_dpli_features_FA = full_matrix_FA[tril_idx_FA]
 
-# 2. Wrap in a DataFrame with channel names as row/column labels
-ch_names = frontal_alpha_epochs.ch_names
-df_matrix = pd.DataFrame(full_matrix, index=ch_names, columns=ch_names)
+FA_ch_names = frontal_alpha_epochs.ch_names
+df_matrixFA = pd.DataFrame(full_matrix_FA, index=FA_ch_names, columns=FA_ch_names)
 
+
+dpli_matrix_FT = conn_frontal_theta.get_data(output="dense").squeeze()
+
+full_matrix_FT=dpli_matrix_FT+dpli_matrix_FT.T
+
+tril_idx_FT = np.tril_indices_from(full_matrix_FT, k=-1)
+
+frontal_dpli_features_FT = full_matrix_FT[tril_idx_FT]
+
+FT_ch_names = frontal_theta_epochs.ch_names
+df_matrixFT = pd.DataFrame(full_matrix_FT, index=FT_ch_names, columns=FT_ch_names)
+
+
+dpli_matrix_CA = conn_central_alpha.get_data(output="dense").squeeze()
+
+full_matrix_CA=dpli_matrix_CA+dpli_matrix_CA.T
+
+tril_idx_CA = np.tril_indices_from(full_matrix_CA, k=-1)
+
+frontal_dpli_features_CA = full_matrix_CA[tril_idx_CA]
+
+CA_ch_names = central_alpha_epochs.ch_names
+df_matrixCA = pd.DataFrame(full_matrix_CA, index=CA_ch_names, columns=CA_ch_names)
+
+
+dpli_matrix_TA = conn_temporal_alpha.get_data(output="dense").squeeze()
+
+full_matrix_TA=dpli_matrix_TA+dpli_matrix_TA.T
+
+tril_idx_TA = np.tril_indices_from(full_matrix_TA, k=-1)
+
+frontal_dpli_features_TA = full_matrix_TA[tril_idx_TA]
+
+TA_ch_names = temporal_alpha_epochs.ch_names
+df_matrixTA = pd.DataFrame(full_matrix_TA, index=TA_ch_names, columns=TA_ch_names)
+
+
+dpli_matrix_OA = conn_overall_alpha.get_data(output="dense").squeeze()
+
+dpli_matrix_OA= dpli_matrix_OA[:-7, :-7]
+
+full_matrix_OA= dpli_matrix_OA+dpli_matrix_OA.T
+
+tril_idx_OA = np.tril_indices_from(full_matrix_OA, k=-1)
+
+dpli_features_OA = full_matrix_OA[tril_idx_OA]
+
+OA_ch_names = alpha_epochs.ch_names[:-7]
+df_matrixOA = pd.DataFrame(full_matrix_OA, index=OA_ch_names, columns=OA_ch_names)
+
+
+dpli_matrix_OT = conn_overall_theta.get_data(output="dense").squeeze()
+
+dpli_matrix_OT= dpli_matrix_OT[:-7, :-7]
+
+full_matrix_OT= dpli_matrix_OT+dpli_matrix_OT.T
+
+tril_idx_OT = np.tril_indices_from(full_matrix_OT, k=-1)
+
+dpli_features_OT = full_matrix_OT[tril_idx_OT]
+
+OT_ch_names = theta_epochs.ch_names[:-7]
+df_matrixOT = pd.DataFrame(full_matrix_OT, index=OT_ch_names, columns=OT_ch_names)
 
 
 #############################
 ###Network and Graph Features
 #############################
 
-G= nx.Graph(df_matrix)
+G_FA= nx.Graph(df_matrixFA)
 
-distance_matrix = 1 / df_matrix.replace(0, np.nan)
+distance_matrixFA = 1 / df_matrixFA.replace(0, np.nan)
 
-distance_matrix = distance_matrix.fillna(0)
+distance_matrixFA = distance_matrixFA.fillna(0)
 
-G_dist= nx.Graph(distance_matrix)
+G_distFA= nx.Graph(distance_matrixFA)
 
 #Node strength in network
-node_strength= dict(G.degree(weight='weight'))
+node_strengthFA= dict(G_FA.degree(weight='weight'))
 
 #Importance of nodes part of a network
-betweenness_central= nx.betweenness_centrality(G_dist, endpoints=True, weight='weight')
+betweenness_central_FA= nx.betweenness_centrality(G_distFA, endpoints=True, weight='weight')
 
 #Importance of nodes with electrical current
-current_betweenness_central= nx.current_flow_betweenness_centrality(G_dist, weight='weight')
+current_betweenness_central_FA= nx.current_flow_betweenness_centrality(G_distFA, weight='weight')
 
 #Resistance of nodes in network and information flow
-current_flow_closeness_central= nx.current_flow_closeness_centrality(G_dist, weight='weight')
+current_flow_closeness_central_FA= nx.current_flow_closeness_centrality(G_distFA, weight='weight')
 
 #How close nodes are clustered together
-clustering_coefficient= nx.clustering(G, weight='weight')
+clustering_coefficient_FA= nx.clustering(G_distFA, weight='weight')
 
-print(node_strength)
+
+G_FT= nx.Graph(df_matrixFT)
+
+distance_matrixFT = 1 / df_matrixFT.replace(0, np.nan)
+
+distance_matrixFT = distance_matrixFT.fillna(0)
+
+G_distFT= nx.Graph(distance_matrixFT)
+
+#Node strength in network
+node_strengthFT= dict(G_FT.degree(weight='weight'))
+
+#Importance of nodes part of a network
+betweenness_central_FT= nx.betweenness_centrality(G_distFT, endpoints=True, weight='weight')
+
+#Importance of nodes with electrical current
+current_betweenness_central_FT= nx.current_flow_betweenness_centrality(G_distFT, weight='weight')
+
+#Resistance of nodes in network and information flow
+current_flow_closeness_central_FT= nx.current_flow_closeness_centrality(G_distFT, weight='weight')
+
+#How close nodes are clustered together
+clustering_coefficient_FT= nx.clustering(G_distFT, weight='weight')
+
+
+G_CA= nx.Graph(df_matrixCA)
+
+distance_matrixCA = 1 / df_matrixCA.replace(0, np.nan)
+
+distance_matrixCA = distance_matrixCA.fillna(0)
+
+G_distCA= nx.Graph(distance_matrixCA)
+
+#Node strength in network
+node_strengthCA= dict(G_CA.degree(weight='weight'))
+
+#Importance of nodes part of a network
+betweenness_central_CA= nx.betweenness_centrality(G_distCA, endpoints=True, weight='weight')
+
+#Importance of nodes with electrical current
+current_betweenness_central_CA= nx.current_flow_betweenness_centrality(G_distCA, weight='weight')
+
+#Resistance of nodes in network and information flow
+current_flow_closeness_central_CA= nx.current_flow_closeness_centrality(G_distCA, weight='weight')
+
+#How close nodes are clustered together
+clustering_coefficient_CA= nx.clustering(G_distCA, weight='weight')
+
+
+print("nodestrenghFT", node_strengthFA)
+print("betweennesscentralFT", betweenness_central_FA)
+print("current_betweenness_centralFT", current_betweenness_central_FA)
+print("current_flow_closeness_centralFT", current_flow_closeness_central_FA)
+print("clustering_coefficientFT", clustering_coefficient_FA)
+
 
 plt.show()
