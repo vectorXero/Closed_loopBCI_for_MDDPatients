@@ -324,14 +324,7 @@ y_mdd = np.ones(len(X_mdd))
 
 X = np.vstack((X_healthy, X_mdd))
 y = np.concatenate((y_healthy, y_mdd))
-print("Healthy paths:", healthy_paths)
-print("MDD paths:", mdd_paths)
 
-print("X_healthy shape:", X_healthy.shape)
-print("X_mdd shape:", X_mdd.shape)
-
-print("X shape:", X.shape)
-print("y shape:", y.shape)
 clf_rbf.fit(X, y)
 
 
