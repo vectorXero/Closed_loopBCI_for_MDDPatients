@@ -348,6 +348,7 @@ class FeatureExtraction:
         dpli_features_OA = full_matrix_OA[tril_idx_OA]
 
         OA_ch_names = alpha_epochs.ch_names[:-7]
+
         df_matrixOA = pd.DataFrame(full_matrix_OA, index=OA_ch_names, columns=OA_ch_names)
         #
         #
@@ -370,8 +371,7 @@ class FeatureExtraction:
         np.fill_diagonal(pli_matrix_OT, 0)
 
         dpli_features_OT = full_matrix_OT[tril_idx_OT]
-
-        OT_ch_names = theta_epochs.ch_names[:-7]
+        
         df_matrixOT = pd.DataFrame(full_matrix_OT, index=OT_ch_names, columns=OT_ch_names)
 
         #############################

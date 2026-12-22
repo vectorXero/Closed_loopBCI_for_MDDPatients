@@ -545,7 +545,7 @@ cv = StratifiedKFold(
     random_state=42
 )
 
-feature_counts = [500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100 ,1161]
+feature_counts = [500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1161]
 
 for n in feature_counts:
 
