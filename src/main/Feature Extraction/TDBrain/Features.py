@@ -21,8 +21,14 @@ from mne_connectivity import spectral_connectivity_epochs
 
 
 class FeatureExtraction:
+    @staticmethod
     def getFeatures (fileName):
-        raw= mne.io.read_raw_bdf("C:/Users/devsi/Downloads/sub-87957837_ses-1_task-restEC_eeg.bdf", preload=True)
+        print("LOADING EEG:", fileName)
+
+        raw = mne.io.read_raw_bdf(fileName, preload=True)
+
+        print("Fp1 first 10 samples:",
+            raw.get_data(picks=["Fp1"])[0, :10])        
         sfreq= raw.info["sfreq"]
 
         raw=raw.notch_filter(freqs=50)
@@ -522,7 +528,20 @@ class FeatureExtraction:
         current_flow_closeness_central_CA, clustering_coefficient_CA, node_strengthOA, betweenness_central_OA,
         current_betweenness_central_OA, current_flow_closeness_central_OA, clustering_coefficient_OA, node_strengthOT,
         betweenness_central_OT, current_betweenness_central_OT, current_flow_closeness_central_OT, clustering_coefficient_OT]
+        start = 1
 
+        for i, group in enumerate(raw_features):
+
+            if isinstance(group, dict):
+                length = len(group)
+            else:
+                length = np.asarray(group).size
+
+            end = start + length - 1
+
+            print(f"Group {i+1}: Features {start}–{end}")
+
+            start = end + 1
         featuresArray = np.concatenate([
             np.asarray(
                 [x[k] for k in sorted(x)] if isinstance(x, dict) else x,

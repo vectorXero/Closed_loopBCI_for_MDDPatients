@@ -4,15 +4,34 @@ from sklearn.svm import SVC
 from sklearn.pipeline import make_pipeline
 import numpy as np
 from sklearn.preprocessing import StandardScaler
+from pathlib import Path
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 import Features
-from Features import FeatureExtraction
-
-model= SVC(kernel= "rbf", )
-clf_rbf= make_pipeline(StandardScaler(), model)
-
-
+import pandas as pd
+from skrebate import ReliefF
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import Pipeline
 
 
+clf_linear = make_pipeline(
+    StandardScaler(),
+    SVC(kernel="linear")
+)
+
+clf_rbf = make_pipeline(
+    StandardScaler(),
+    SVC(kernel="rbf")
+)
+
+clf_linear_selected = make_pipeline(
+    StandardScaler(),
+    SVC(kernel="linear")
+)
+
+clf_rbf_selected = make_pipeline(
+    StandardScaler(),
+    SVC(kernel="rbf")
+)
 
 hsub_87957837 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\Healthy\sub-87957837\ses-1\eeg\sub-87957837_ses-1_task-restEC_eeg.bdf'
 hsub_87957881 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\Healthy\sub-87957881\ses-1\eeg\sub-87957881_ses-1_task-restEC_eeg.bdf'
@@ -312,26 +331,243 @@ msub_88046257 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\su
 msub_88062545 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88062545\ses-1\eeg\sub-88062545_ses-1_task-restEC_eeg.bdf'
 
 
+htsub_87963053 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963053\ses-1\eeg\sub-87963053_ses-1_task-restEC_eeg.bdf'
+htsub_87963145 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963145\ses-1\eeg\sub-87963145_ses-1_task-restEC_eeg.bdf'
+htsub_87963233 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963233\ses-1\eeg\sub-87963233_ses-1_task-restEC_eeg.bdf'
+htsub_87963277 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963277\ses-1\eeg\sub-87963277_ses-1_task-restEC_eeg.bdf'
+htsub_87963457 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963457\ses-1\eeg\sub-87963457_ses-1_task-restEC_eeg.bdf'
+htsub_87963461 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963461\ses-1\eeg\sub-87963461_ses-1_task-restEC_eeg.bdf'
+htsub_87963505 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963505\ses-1\eeg\sub-87963505_ses-1_task-restEC_eeg.bdf'
+htsub_87963821 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963821\ses-1\eeg\sub-87963821_ses-1_task-restEC_eeg.bdf'
+htsub_87963909 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963909\ses-1\eeg\sub-87963909_ses-1_task-restEC_eeg.bdf'
+htsub_87963953 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963953\ses-1\eeg\sub-87963953_ses-1_task-restEC_eeg.bdf'
+htsub_87963997 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963997\ses-1\eeg\sub-87963997_ses-1_task-restEC_eeg.bdf'
+htsub_87964041 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964041\ses-1\eeg\sub-87964041_ses-1_task-restEC_eeg.bdf'
+htsub_87964085 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964085\ses-1\eeg\sub-87964085_ses-1_task-restEC_eeg.bdf'
+htsub_87964129 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964129\ses-1\eeg\sub-87964129_ses-1_task-restEC_eeg.bdf'
+htsub_87964173 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964173\ses-1\eeg\sub-87964173_ses-1_task-restEC_eeg.bdf'
+htsub_87964181 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964181\ses-1\eeg\sub-87964181_ses-1_task-restEC_eeg.bdf'
+htsub_87964225 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964225\ses-1\eeg\sub-87964225_ses-1_task-restEC_eeg.bdf'
+htsub_87964269 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964269\ses-1\eeg\sub-87964269_ses-1_task-restEC_eeg.bdf'
+htsub_87964357 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964357\ses-1\eeg\sub-87964357_ses-1_task-restEC_eeg.bdf'
+htsub_87964401 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964401\ses-1\eeg\sub-87964401_ses-1_task-restEC_eeg.bdf'
+htsub_87964445 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964445\ses-1\eeg\sub-87964445_ses-1_task-restEC_eeg.bdf'
+htsub_87964489 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964489\ses-1\eeg\sub-87964489_ses-1_task-restEC_eeg.bdf'
+htsub_87964533 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964533\ses-1\eeg\sub-87964533_ses-1_task-restEC_eeg.bdf'
+htsub_87964577 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964577\ses-1\eeg\sub-87964577_ses-1_task-restEC_eeg.bdf'
+htsub_87964585 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964585\ses-1\eeg\sub-87964585_ses-1_task-restEC_eeg.bdf'
+htsub_87964761 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87964761\ses-1\eeg\sub-87964761_ses-1_task-restEC_eeg.bdf'
+htsub_87965209 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87965209\ses-1\eeg\sub-87965209_ses-1_task-restEC_eeg.bdf'
+htsub_87965297 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87965297\ses-1\eeg\sub-87965297_ses-1_task-restEC_eeg.bdf'
+htsub_87965705 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87965705\ses-1\eeg\sub-87965705_ses-1_task-restEC_eeg.bdf'
+htsub_87966069 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87966069\ses-1\eeg\sub-87966069_ses-1_task-restEC_eeg.bdf'
+htsub_87966113 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87966113\ses-1\eeg\sub-87966113_ses-1_task-restEC_eeg.bdf'
+htsub_87970521 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87970521\ses-1\eeg\sub-87970521_ses-1_task-restEC_eeg.bdf'
+htsub_87971285 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87971285\ses-1\eeg\sub-87971285_ses-1_task-restEC_eeg.bdf'
+htsub_87971381 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87971381\ses-1\eeg\sub-87971381_ses-1_task-restEC_eeg.bdf'
+htsub_87974617 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87974617\ses-1\eeg\sub-87974617_ses-1_task-restEC_eeg.bdf'
+htsub_87974621 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87974621\ses-1\eeg\sub-87974621_ses-1_task-restEC_eeg.bdf'
+htsub_87974665 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87974665\ses-1\eeg\sub-87974665_ses-1_task-restEC_eeg.bdf'
+htsub_87974709 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87974709\ses-1\eeg\sub-87974709_ses-1_task-restEC_eeg.bdf'
+htsub_87974841 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87974841\ses-1\eeg\sub-87974841_ses-1_task-restEC_eeg.bdf'
+htsub_87974973 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87974973\ses-1\eeg\sub-87974973_ses-1_task-restEC_eeg.bdf'
+htsub_87976193 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87976193\ses-1\eeg\sub-87976193_ses-1_task-restEC_eeg.bdf'
+htsub_87976369 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87976369\ses-1\eeg\sub-87976369_ses-1_task-restEC_eeg.bdf'
+htsub_87976413 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87976413\ses-1\eeg\sub-87976413_ses-1_task-restEC_eeg.bdf'
+htsub_87976457 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87976457\ses-1\eeg\sub-87976457_ses-1_task-restEC_eeg.bdf'
+
+
+mtsub_88046437 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88046437\ses-1\eeg\sub-88046437_ses-1_task-restEC_eeg.bdf'
+mtsub_88046665 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88046665\ses-1\eeg\sub-88046665_ses-1_task-restEC_eeg.bdf'
+mtsub_88047245 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88047245\ses-1\eeg\sub-88047245_ses-1_task-restEC_eeg.bdf'
+mtsub_88047789 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88047789\ses-1\eeg\sub-88047789_ses-1_task-restEC_eeg.bdf'
+mtsub_88048817 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88048817\ses-1\eeg\sub-88048817_ses-1_task-restEC_eeg.bdf'
+mtsub_88049405 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88049405\ses-1\eeg\sub-88049405_ses-1_task-restEC_eeg.bdf'
+mtsub_88049537 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88049537\ses-1\eeg\sub-88049537_ses-1_task-restEC_eeg.bdf'
+mtsub_88049857 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88049857\ses-1\eeg\sub-88049857_ses-1_task-restEC_eeg.bdf'
+mtsub_88049905 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88049905\ses-1\eeg\sub-88049905_ses-1_task-restEC_eeg.bdf'
+mtsub_88050713 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88050713\ses-1\eeg\sub-88050713_ses-1_task-restEC_eeg.bdf'
+mtsub_88052013 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88052013\ses-1\eeg\sub-88052013_ses-1_task-restEC_eeg.bdf'
+mtsub_88052061 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88052061\ses-1\eeg\sub-88052061_ses-1_task-restEC_eeg.bdf'
+mtsub_88052329 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88052329\ses-1\eeg\sub-88052329_ses-1_task-restEC_eeg.bdf'
+mtsub_88053317 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88053317\ses-1\eeg\sub-88053317_ses-1_task-restEC_eeg.bdf'
+mtsub_88053997 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88053997\ses-1\eeg\sub-88053997_ses-1_task-restEC_eeg.bdf'
+mtsub_88054313 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88054313\ses-1\eeg\sub-88054313_ses-1_task-restEC_eeg.bdf'
+mtsub_88054357 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88054357\ses-1\eeg\sub-88054357_ses-1_task-restEC_eeg.bdf'
+mtsub_88054577 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88054577\ses-1\eeg\sub-88054577_ses-1_task-restEC_eeg.bdf'
+mtsub_88055749 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88055749\ses-1\eeg\sub-88055749_ses-1_task-restEC_eeg.bdf'
+mtsub_88056017 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88056017\ses-1\eeg\sub-88056017_ses-1_task-restEC_eeg.bdf'
+mtsub_88057913 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88057913\ses-1\eeg\sub-88057913_ses-1_task-restEC_eeg.bdf'
+mtsub_88058229 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88058229\ses-1\eeg\sub-88058229_ses-1_task-restEC_eeg.bdf'
+mtsub_88058993 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88058993\ses-1\eeg\sub-88058993_ses-1_task-restEC_eeg.bdf'
+mtsub_88059169 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88059169\ses-1\eeg\sub-88059169_ses-1_task-restEC_eeg.bdf'
+mtsub_88059261 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88059261\ses-1\eeg\sub-88059261_ses-1_task-restEC_eeg.bdf'
+mtsub_88059573 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88059573\ses-1\eeg\sub-88059573_ses-1_task-restEC_eeg.bdf'
+mtsub_88059665 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88059665\ses-1\eeg\sub-88059665_ses-1_task-restEC_eeg.bdf'
+mtsub_88061061 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88061061\ses-1\eeg\sub-88061061_ses-1_task-restEC_eeg.bdf'
+mtsub_88061597 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88061597\ses-1\eeg\sub-88061597_ses-1_task-restEC_eeg.bdf'
+mtsub_88061729 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88061729\ses-1\eeg\sub-88061729_ses-1_task-restEC_eeg.bdf'
+mtsub_88062141 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88062141\ses-1\eeg\sub-88062141_ses-1_task-restEC_eeg.bdf'
+mtsub_88062409 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTesting\sub-88062409\ses-1\eeg\sub-88062409_ses-1_task-restEC_eeg.bdf'
+
+
 
 healthy_paths = [val for name, val in globals().items() if name.startswith("hsub_")]
 mdd_paths = [val for name, val in globals().items() if name.startswith("msub_")]
 
-X_healthy = np.array([FeatureExtraction.getFeatures(path) for path in healthy_paths])
-X_mdd = np.array([FeatureExtraction.getFeatures(path) for path in mdd_paths])
-
-y_healthy = np.zeros(len(X_healthy))
-y_mdd = np.ones(len(X_mdd))
-
-X = np.vstack((X_healthy, X_mdd))
-y = np.concatenate((y_healthy, y_mdd))
-print("Healthy paths:", healthy_paths)
-print("MDD paths:", mdd_paths)
-
-print("X_healthy shape:", X_healthy.shape)
-print("X_mdd shape:", X_mdd.shape)
-
-print("X shape:", X.shape)
-print("y shape:", y.shape)
-clf_rbf.fit(X, y)
+cache_file = Path(__file__).resolve().parent / "eeg_features.npz"
 
 
+
+if cache_file.exists():
+
+    print("Loading saved features...")
+
+    data = np.load(cache_file)
+
+    X = data["X"]
+    y = data["y"]
+    Xp = data["Xp"]
+    yp = data["yp"]
+
+else:
+
+    print("Extracting features...")
+
+    from Features import FeatureExtraction
+
+    # Training features
+    X_healthy = np.array([
+        FeatureExtraction.getFeatures(path)
+        for path in healthy_paths
+    ])
+
+    X_mdd = np.array([
+        FeatureExtraction.getFeatures(path)
+        for path in mdd_paths
+    ])
+
+    X = np.vstack((X_healthy, X_mdd))
+
+    y = np.concatenate((
+        np.zeros(len(X_healthy)),
+        np.ones(len(X_mdd))
+    ))
+
+    # Testing paths
+    healthyt_paths = [
+        val for name, val in globals().items()
+        if name.startswith("htsub_")
+    ]
+
+    mddt_paths = [
+        val for name, val in globals().items()
+        if name.startswith("mtsub_")
+    ]
+
+    # Testing features
+    Xh_predict = np.array([
+        FeatureExtraction.getFeatures(path)
+        for path in healthyt_paths
+    ])
+
+    Xm_predict = np.array([
+        FeatureExtraction.getFeatures(path)
+        for path in mddt_paths
+    ])
+
+    Xp = np.vstack((Xh_predict, Xm_predict))
+
+    yp = np.concatenate((
+        np.zeros(len(Xh_predict)),
+        np.ones(len(Xm_predict))
+    ))
+
+    # Save corrected features
+    np.savez_compressed(
+        cache_file,
+        X=X,
+        y=y,
+        Xp=Xp,
+        yp=yp
+    )
+
+    print("Features saved!")
+
+fs= ReliefF(n_features_to_select= 300, n_neighbors=10)
+fs.fit(X, y)
+
+feature_names = [
+    f"Feature_{i+1}"
+    for i in range(X.shape[1])
+]
+scores= fs.feature_importances_
+sorted_indices = np.argsort(scores)[::-1]
+
+results = pd.DataFrame({
+    "Feature Name": np.array(feature_names)[sorted_indices],
+    "Importance Score": scores[sorted_indices],
+    "Rank": np.arange(1, len(scores) + 1)
+})
+
+X_selected= fs.transform(X)
+Xp_selected= fs.transform(Xp)
+
+
+"""
+clf_linear.fit(X, y)
+clf_rbf.fit(X,y)
+clf_linear_selected.fit(X_selected, y)
+clf_rbf_selected.fit(X_selected,y)
+
+pred_linear= clf_linear.predict(Xp)
+pred_rbf= clf_rbf.predict(Xp)
+pred_linear_selected= clf_linear_selected.predict(Xp_selected)
+pred_rbf_selected= clf_rbf_selected.predict(Xp_selected)
+
+print("\n========== SVM ACCURACY COMPARISON ==========")
+
+print(
+    f"Linear SVM + ReliefF ({X_selected.shape[1]} features): "
+    f"{accuracy_score(yp, pred_linear_selected) * 100:.2f}%"
+)
+
+print(
+    f"RBF SVM + ReliefF ({X_selected.shape[1]} features): "
+    f"{accuracy_score(yp, pred_rbf_selected) * 100:.2f}%"
+)
+
+print("============================================")
+"""
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=42
+)
+
+feature_counts = [500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100 ,1161]
+
+for n in feature_counts:
+
+    pipeline = Pipeline([
+        ("relief", ReliefF(
+            n_features_to_select=n,
+            n_neighbors=10
+        )),
+        ("scaler", StandardScaler()),
+        ("svm", SVC(kernel="linear"))
+    ])
+
+    scores = cross_val_score(
+        pipeline,
+        X,
+        y,
+        cv=cv,
+        scoring="accuracy"
+    )
+
+    print(
+        f"{n} features: "
+        f"{scores.mean() * 100:.2f}% "
+        f"(± {scores.std() * 100:.2f}%)"
+    )
