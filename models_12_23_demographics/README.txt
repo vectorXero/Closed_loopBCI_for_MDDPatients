@@ -1,0 +1,1 @@
+10 split internal training 5 fold cross validation, with demograpic features this time: age, gender
