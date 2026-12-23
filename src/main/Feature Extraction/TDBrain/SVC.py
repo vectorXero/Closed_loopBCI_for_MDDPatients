@@ -10,12 +10,15 @@ import demographics
 import pandas as pd
 from skrebate import ReliefF
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import StratifiedKFold, cross_val_score, cross_val_predict
-from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve, auc
+from sklearn.model_selection import StratifiedKFold, cross_val_score, cross_val_predict, train_test_split
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve, auc, accuracy_score
 import matplotlib.pyplot as plt
 import joblib
 from pathlib import Path
 from sklearn.metrics import ConfusionMatrixDisplay
+from sklearn.base import clone
+from pathlib import Path
+from sklearn.decomposition import PCA
 
 hsub_87957837 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\Healthy\sub-87957837\ses-1\eeg\sub-87957837_ses-1_task-restEC_eeg.bdf'
 hsub_87957881 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\Healthy\sub-87957881\ses-1\eeg\sub-87957881_ses-1_task-restEC_eeg.bdf'
@@ -398,6 +401,17 @@ mtsub_88062409 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDDTe
 
 healthy_paths = [val for name, val in globals().items() if name.startswith("hsub_")]
 mdd_paths = [val for name, val in globals().items() if name.startswith("msub_")]
+# Testing paths
+healthyt_paths = [
+    val for name, val in globals().items()
+    if name.startswith("htsub_")
+]
+
+mddt_paths = [
+    val for name, val in globals().items()
+    if name.startswith("mtsub_")
+]
+
 
 cache_file = Path(__file__).resolve().parent / "eeg_features.npz"
 
@@ -438,18 +452,6 @@ else:
 
     X = np.vstack((X_healthy, X_mdd))
     y = np.concatenate((np.zeros(len(X_healthy)), np.ones(len(X_mdd))))
-
-    # Testing paths
-    healthyt_paths = [
-        val for name, val in globals().items()
-        if name.startswith("htsub_")
-    ]
-
-    mddt_paths = [
-        val for name, val in globals().items()
-        if name.startswith("mtsub_")
-    ]
-
     # Testing features + demographics
     Xh_predict = np.array([
         np.concatenate([
@@ -481,54 +483,279 @@ else:
 
     print("Features saved!")
 
+X_270= np.vstack((X[:, :-2], Xp[: , :-2]))
+y_270= np.concatenate((y, yp))
 
-# 1. Combine all 270 subjects (pure EEG features, excluding last 2 demographic cols)
-X_all_270 = np.vstack((X[:, :-2], Xp[:, :-2]))
-y_all_270 = np.concatenate((y, yp))
-
-print(f"Total Cohort: {X_all_270.shape[0]} subjects | Features: {X_all_270.shape[1]}")
-
-# 2. Leak-free pipeline (StandardScaler -> ReliefF -> Linear SVC)
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-
-model_270 = Pipeline([
+b_pipeline= Pipeline([
     ("scaler", StandardScaler()),
     ("relief", ReliefF(n_features_to_select=500, n_neighbors=10)),
-    ("svm", SVC(kernel="linear", C=0.01))
+    ("svm", SVC(kernel= "linear", C= 0.01))
 ])
 
-scores = cross_val_score(model_270, X_all_270, y_all_270, cv=cv, scoring="accuracy", n_jobs=-1)
-oof_preds = cross_val_predict(model_270, X_all_270, y_all_270, cv=cv, n_jobs=-1)
-oof_scores = cross_val_predict(model_270, X_all_270, y_all_270, cv=cv, method="decision_function", n_jobs=-1)
+repeats=10
 
-print(f"\n5-Fold CV Accuracy (All 270 Subjects): {scores.mean() * 100:.2f}% (± {scores.std() * 100:.2f}%)")
-print(f"5-Fold CV ROC-AUC:                      {roc_auc_score(y_all_270, oof_scores):.4f}")
-print("\nClassification Report:")
-print(classification_report(y_all_270, oof_preds, target_names=["Healthy", "MDD"]))
-print("Confusion Matrix (Rows=Actual, Cols=Predicted):")
-print(confusion_matrix(y_all_270, oof_preds))
 
-# 1. Fit the pipeline on all 270 subjects so it learns from 100% of your data
-model_270.fit(X_all_270, y_all_270)
+cv_means=[]
+test_accs=[]
+test_aucs=[]
+all_y_test=[]
+all_y_pred=[]
 
-# 2. Save the fitted pipeline right next to your script
-model_path = Path(__file__).resolve().parent / "mdd_eeg_decoder_270.joblib"
-joblib.dump(model_270, model_path)
+out_dir = Path("split_figures")
+out_dir.mkdir(exist_ok=True)
 
-print(f"Model saved successfully to: {model_path}")
+tprs = []
+mean_fpr = np.linspace(0, 1, 100)
 
-fig, ax= plt.subplots(figsize=(5,4), dpi=100)
+fig_mean_roc, ax_mean_roc = plt.subplots(figsize=(6, 5), dpi=300)
 
-ConfusionMatrixDisplay.from_predictions(
-    y_all_270,
-    oof_preds,
-    display_labels= ["Healthy","MDD"],
-    cmap= "Purples",
-    ax=ax
+for seed in range(repeats):
+    X_train, X_test, y_train, y_test= train_test_split(
+        X_270,
+        y_270,
+        train_size=194,
+        test_size=76,
+        stratify= y_270,
+        random_state=seed
+    )
+
+    model= clone(b_pipeline)
+
+    inner_cv= StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    cv_scores= cross_val_score(model, X_train, y_train, cv= inner_cv, scoring="accuracy", n_jobs=-1)
+
+    cv_means.append(np.mean(cv_scores))
+
+    model.fit(X_train, y_train)
+    y_pred= model.predict(X_test)
+    y_scores= model.decision_function(X_test)
+
+    acc= accuracy_score(y_test, y_pred)
+    auc= roc_auc_score(y_test, y_scores)
+
+    test_accs.append(acc)
+    test_aucs.append(auc)
+
+    all_y_test.extend(y_test)
+    all_y_pred.extend(y_pred)
+
+    fpr, tpr, _ = roc_curve(y_test, y_scores)
+
+    ax_mean_roc.plot(fpr, tpr, color="royalblue", alpha=0.25, lw=1)
+    interp_tpr = np.interp(mean_fpr, fpr, tpr)
+    interp_tpr[0] = 0.0
+    tprs.append(interp_tpr)
+
+    fig_ind_roc, ax_ind_roc = plt.subplots(figsize=(5, 4.5), dpi=150)
+    ax_ind_roc.plot(
+        fpr, tpr, color="royalblue", lw=2, label=f"AUC = {auc:.4f}"
+    )
+    ax_ind_roc.plot([0, 1], [0, 1], linestyle="--", color="gray", lw=1)
+    ax_ind_roc.set_title(f"Split {seed+1:02d} ROC Curve (Acc: {acc*100:.2f}%)")
+    ax_ind_roc.set_xlabel("False Positive Rate")
+    ax_ind_roc.set_ylabel("True Positive Rate")
+    ax_ind_roc.legend(loc="lower right")
+    fig_ind_roc.tight_layout()
+    fig_ind_roc.savefig(out_dir / f"roc_split_{seed+1:02d}.png")
+    plt.close(fig_ind_roc)  # Closes in background so 10 windows don't pop up
+
+    fig_ind_cm, ax_ind_cm = plt.subplots(figsize=(4.5, 4), dpi=150)
+    ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        y_pred,
+        display_labels=["Healthy", "MDD"],
+        cmap="Blues",
+        ax=ax_ind_cm,
+        colorbar=False,
+    )
+    ax_ind_cm.set_title(f"Split {seed+1:02d} Confusion Matrix (n=76)")
+    fig_ind_cm.tight_layout()
+    fig_ind_cm.savefig(out_dir / f"cm_split_{seed+1:02d}.png")
+    plt.close(fig_ind_cm)
+
+
+    print(
+      f"Split {seed+1:02d} | Train 5-Fold CV Acc: {np.mean(cv_scores)*100:.2f}%"
+      f" (± {np.std(cv_scores, ddof=1)*100:.2f}%) | Holdout Test Acc (n=76):"
+      f" {acc*100:.2f}% | Test AUC: {auc:.4f}"
+    )
+
+mean_cv_acc = np.mean(cv_means) * 100
+sd_cv_acc = np.std(cv_means, ddof=1) * 100
+
+mean_test_acc = np.mean(test_accs) * 100
+sd_test_acc = np.std(test_accs, ddof=1) * 100
+
+mean_test_auc = np.mean(test_aucs)
+sd_test_auc = np.std(test_aucs, ddof=1)
+
+print("\n" + "=" * 65)
+print(
+    f"FINAL RESULTS ACROSS {repeats} RANDOM SPLITS (194 Train / 76 Test)"
+)
+print("=" * 65)
+print(f"Inner 5-Fold CV Accuracy:  {mean_cv_acc:.2f}% ± {sd_cv_acc:.2f}%")
+print(f"Holdout Test Accuracy:     {mean_test_acc:.2f}% ± {sd_test_acc:.2f}%")
+print(f"Holdout Test ROC-AUC:      {mean_test_auc:.4f} ± {sd_test_auc:.4f}")
+print("=" * 65)
+
+print("\nAggregate Classification Report (Across all test splits):")
+print(
+    classification_report(
+        all_y_test, all_y_pred, target_names=["Healthy", "MDD"]
+    )
 )
 
-plt.title("5-Fold CV Confusion Matrix (n= 270)")
 
-plt.tight_layout()
-plt.savefig("confusion_matrx_270cv.png")
+mean_tpr = np.mean(tprs, axis=0)
+mean_tpr[-1] = 1.0
+std_tpr = np.std(tprs, axis=0, ddof=1)
+
+x_diag = [0, 1]
+y_diag = [0, 1]
+ax_mean_roc.plot(x_diag, y_diag, linestyle="--", color="gray", lw=1.5, label="Chance (0.50)")
+
+ax_mean_roc.plot(
+    mean_fpr,
+    mean_tpr,
+    color="indigo",
+    lw=2.5,
+    label=f"Mean ROC (AUC = {mean_test_auc:.4f} ± {sd_test_auc:.4f})",
+)
+ax_mean_roc.fill_between(
+    mean_fpr,
+    np.maximum(mean_tpr - std_tpr, 0),
+    np.minimum(mean_tpr + std_tpr, 1),
+    color="indigo",
+    alpha=0.15,
+    label="± 1 SD (10 Splits)",
+)
+ax_mean_roc.set_xlabel("False Positive Rate (1 - Specificity)", fontsize=11)
+ax_mean_roc.set_ylabel("True Positive Rate (Sensitivity)", fontsize=11)
+ax_mean_roc.set_title(
+    "Mean ROC Curve Across 10 Random Splits", fontsize=12, fontweight="bold"
+)
+ax_mean_roc.legend(loc="lower right", frameon=True)
+ax_mean_roc.spines["top"].set_visible(False)
+ax_mean_roc.spines["right"].set_visible(False)
+fig_mean_roc.tight_layout()
+fig_mean_roc.savefig("summary_mean_roc.png", dpi=300)
+
+
+cm_counts = confusion_matrix(all_y_test, all_y_pred)
+cm_perc = confusion_matrix(all_y_test, all_y_pred, normalize="true") * 100
+
+fig_cm, ax_cm = plt.subplots(figsize=(5, 4.5), dpi=300)
+im = ax_cm.imshow(cm_perc, cmap="Purples", vmin=0, vmax=100)
+
+for i in range(2):
+    for j in range(2):
+        color = "white" if cm_perc[i, j] > 50 else "black"
+        ax_cm.text(
+            j,
+            i,
+            f"{cm_perc[i, j]:.1f}%\n(n = {cm_counts[i, j]})",
+            ha="center",
+            va="center",
+            color=color,
+            fontsize=12,
+            fontweight="bold",
+        )
+
+ax_cm.set_xticks([0, 1])
+ax_cm.set_yticks([0, 1])
+ax_cm.set_xticklabels(["Healthy", "MDD"], fontsize=11)
+ax_cm.set_yticklabels(["Healthy", "MDD"], fontsize=11)
+ax_cm.set_xlabel("Predicted Diagnosis", fontsize=11, fontweight="bold")
+ax_cm.set_ylabel("Actual Diagnosis", fontsize=11, fontweight="bold")
+ax_cm.set_title(
+    f"Aggregate Confusion Matrix (10 Splits)\nAcc: {mean_test_acc:.2f}% ±"
+    f" {sd_test_acc:.2f}%",
+    fontsize=11.5,
+    fontweight="bold",
+)
+plt.colorbar(im, ax=ax_cm, fraction=0.046, pad=0.04, label="Row %")
+fig_cm.tight_layout()
+fig_cm.savefig("summary_confusion_matrix.png", dpi=300)
+
+
+X_train_sel = model.named_steps["relief"].transform(
+    model.named_steps["scaler"].transform(X_train)
+)
+X_test_sel = model.named_steps["relief"].transform(
+    model.named_steps["scaler"].transform(X_test)
+)
+
+pca = PCA(n_components=2, random_state=42)
+X_train_2d = pca.fit_transform(X_train_sel)
+X_test_2d = pca.transform(X_test_sel)
+
+svm_2d = SVC(kernel="linear", C=0.01)
+svm_2d.fit(X_train_2d, y_train)
+
+fig_hp, ax_hp = plt.subplots(figsize=(6.5, 5), dpi=300)
+
+x_min, x_max = X_test_2d[:, 0].min() - 2, X_test_2d[:, 0].max() + 2
+y_min, y_max = X_test_2d[:, 1].min() - 2, X_test_2d[:, 1].max() + 2
+xx, yy = np.meshgrid(
+    np.linspace(x_min, x_max, 300), np.linspace(y_min, y_max, 300)
+)
+
+Z = svm_2d.decision_function(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)
+
+ax_hp.contourf(
+    xx, yy, Z, levels=[-100, 0, 100], colors=["#e6f2ff", "#f3e6ff"], alpha=0.5
+)
+ax_hp.contour(
+    xx,
+    yy,
+    Z,
+    levels=[-1, 0, 1],
+    colors=["gray", "black", "gray"],
+    linestyles=["--", "-", "--"],
+    linewidths=[1.2, 2.2, 1.2],
+)
+
+ax_hp.scatter(
+    X_test_2d[y_test == 0, 0],
+    X_test_2d[y_test == 0, 1],
+    c="royalblue",
+    edgecolors="k",
+    s=55,
+    label="Healthy (Test)",
+)
+ax_hp.scatter(
+    X_test_2d[y_test == 1, 0],
+    X_test_2d[y_test == 1, 1],
+    c="darkorchid",
+    edgecolors="k",
+    s=55,
+    label="MDD (Test)",
+)
+
+ax_hp.set_xlabel(
+    f"PC1 ({pca.explained_variance_ratio_[0]*100:.1f}% Variance)", fontsize=11
+)
+ax_hp.set_ylabel(
+    f"PC2 ({pca.explained_variance_ratio_[1]*100:.1f}% Variance)", fontsize=11
+)
+ax_hp.set_title(
+    "Linear SVM Decision Hyperplane & Margins (2D PCA Projection)",
+    fontsize=11.5,
+    fontweight="bold",
+)
+ax_mean_roc.set_facecolor("#DADDE4") 
+ax_mean_roc.grid(True, color="white", linestyle="-", linewidth=1.1, zorder=0)
+ax_mean_roc.set_axisbelow(True)  
+
+ax_mean_roc.legend(
+    loc="lower right", frameon=True, facecolor="white", edgecolor="lightgray"
+)
+
+ax_hp.legend(loc="best", frameon=True)
+ax_hp.spines["top"].set_visible(False)
+ax_hp.spines["right"].set_visible(False)
+fig_hp.tight_layout()
+fig_hp.savefig("svm_hyperplane_2d.png", dpi=300)
+
 plt.show()
