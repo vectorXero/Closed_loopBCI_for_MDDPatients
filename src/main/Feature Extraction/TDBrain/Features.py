@@ -23,8 +23,6 @@ from mne_connectivity import spectral_connectivity_epochs
 class FeatureExtraction:
     @staticmethod
     def getFeatures (fileName):
-        print("LOADING EEG:", fileName)
-
         raw = mne.io.read_raw_bdf(fileName, preload=True)
 
         print("Fp1 first 10 samples:",
@@ -33,41 +31,38 @@ class FeatureExtraction:
 
         raw=raw.notch_filter(freqs=50)
 
-        raw_psd=raw.compute_psd()
+        raw= raw.filter(l_freq= 1.0, h_freq= 45.0)
 
-        raw_delta=raw.copy().filter(l_freq=0.5, h_freq=4)
         raw_theta=raw.copy().filter(l_freq=4, h_freq=8)
         raw_alpha=raw.copy().filter(l_freq=8, h_freq=13)
-        raw_beta=raw.copy().filter(l_freq=13, h_freq=30)
-        raw_gamma=raw.copy().filter(l_freq=30, h_freq=100)
-
-        raw_delta_psd=raw_delta.compute_psd(fmin=0.5, fmax=4)
-        raw_theta_psd=raw_theta.compute_psd(fmin=4, fmax=8)
-        raw_alpha_psd=raw_alpha.compute_psd(fmin=8, fmax=13)
-        raw_beta_psd=raw_beta.compute_psd(fmin=13, fmax=30)
-        raw_gamma_psd=raw_gamma.compute_psd(fmin=30, fmax=100)
+        raw_beta= raw.copy().filter(l_freq= 13, h_freq= 30)
 
         ###################################################
         ### Epochs and average across sprectral frequencies
         ###################################################
 
+        broadband_epochs= mne.make_fixed_length_epochs(raw, duration=2.0, preload= True, overlap=1.0)
+        broadband_epochs_psd= broadband_epochs= broadband_epochs.compute_psd(fmin= 1, fmax=45)
+
         alpha_epochs= mne.make_fixed_length_epochs(raw_alpha, duration=2.0, preload=True,overlap=1.0)
         alpha_epochs_psd= alpha_epochs.compute_psd(fmin=8, fmax=13)
-
-        delta_epochs= mne.make_fixed_length_epochs(raw_delta, duration=2.0, preload=True,overlap=1.0)
-        delta_epochs_psd= delta_epochs.compute_psd(fmin=0.5, fmax=4)
-
-        beta_epochs= mne.make_fixed_length_epochs(raw_beta, duration=2.0, preload=True,overlap=1.0)
-        beta_epochs_psd= beta_epochs.compute_psd(fmin=13, fmax=30)
 
         theta_epochs= mne.make_fixed_length_epochs(raw_theta, duration=2.0, preload=True,overlap=1.0)
         theta_epochs_psd= theta_epochs.compute_psd(fmin=4, fmax=8)
 
-        alpha_epochs_psd_avg= np.mean(alpha_epochs_psd.get_data(), axis=0)
-        delta_epochs_psd_avg= np.mean(delta_epochs_psd.get_data(), axis=0)
-        beta_epochs_psd_avg= np.mean(beta_epochs_psd.get_data(), axis=0)
-        theta_epochs_psd_avg= np.mean(theta_epochs_psd.get_data(), axis=0)
+        beta_epochs= mne.make_fixed_length_epochs(raw_beta,duration= 2.0, preload=True, overlap= 1.0)
+        beta_epochs_psd= beta_epochs.compute_psd(fmin= 13, fmax= 30)
 
+        broadband_epochs_psd_avg= np.mean(broadband_epochs_psd.get_data(), axis=0)
+        alpha_epochs_psd_avg= np.mean(alpha_epochs_psd.get_data(), axis=0)
+        theta_epochs_psd_avg= np.mean(theta_epochs_psd.get_data(), axis=0)
+        beta_epochs_psd_avg= np.mean(beta_epochs_psd.get_data(), axis=0)
+
+        total_node_avg= np.mean(broadband_epochs_psd_avg[:26], axis=1)
+        alpha_node_avg= np.mean(alpha_epochs_psd_avg[:26], axis=1)
+        theta_node_avg= np.mean(theta_epochs_psd_avg[:26], axis=1)
+        beta_node_avg= np.mean(beta_epochs_psd_avg[:26], axis=1)
+        
         fp1_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('Fp1')])
         fp2_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('Fp2')])
         f7_theta= np.mean(theta_epochs_psd_avg[raw.ch_names.index('F7')])
@@ -99,9 +94,29 @@ class FeatureExtraction:
         cpz_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('CPz')])
         cp4_alpha= np.mean(alpha_epochs_psd_avg[raw.ch_names.index('CP4')])
 
+        fp1_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('Fp1')])
+        fp2_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('Fp2')])
+        f7_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('F7')])
+        f3_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('F3')])
+        fz_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('Fz')])
+        f4_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('F4')])
+        f8_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('F8')])
+        fc3_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('FC3')])
+        fcz_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('FCz')])
+        fc4_beta= np.mean(beta_epochs_psd_avg[raw.ch_names.index('FC4')])
+
         ##################################
         ### Activity and Regional features
         ##################################
+
+        rel_theta= theta_node_avg/total_node_avg
+        rel_alpha= alpha_node_avg/total_node_avg
+        rel_beta= beta_node_avg/total_node_avg
+
+        theta_alpha_rat= theta_node_avg/alpha_node_avg
+        theta_beta_rat= theta_node_avg/beta_node_avg
+        alpha_beta_rat= alpha_node_avg/beta_node_avg
+
         fTA_assymetry= [
         math.log(fp1_theta)-math.log(fp2_theta),
         math.log(f7_theta)-math.log(f8_theta),
@@ -113,6 +128,13 @@ class FeatureExtraction:
         math.log(f7_alpha)-math.log(f8_alpha),
         math.log(f3_alpha)-math.log(f4_alpha),
         math.log(fc3_alpha)-math.log(fc4_alpha)
+        ]
+
+        fBA_assymetry= [
+            math.log(fp1_beta)-math.log(fp2_beta),
+            math.log(f7_beta)-math.log(f8_beta),
+            math.log(f3_beta)-math.log(f4_beta),
+            math.log(fc3_beta)-math.log(fc4_beta)
         ]
 
         cAA_assymetry= [
@@ -173,6 +195,24 @@ class FeatureExtraction:
         sfreq= sfreq,
         fmin= fftmin,
         fmax= fftmax,
+        faverage=True,
+        tmin=0.0,
+        mt_adaptive=False,
+        n_jobs=1
+        )
+        frontal_chs = [ch_name for ch_name in alpha_epochs.ch_names if ch_name.startswith("F")]
+        frontal_beta_epochs = beta_epochs.copy().pick(frontal_chs)
+
+        ffbmin=13
+        ffbmax=30
+
+        conn_frontal_beta= spectral_connectivity_epochs(
+        frontal_beta_epochs,
+        method= "dpli",
+        mode= "multitaper",
+        sfreq= sfreq,
+        fmin= ffbmin,
+        fmax= ffbmax,
         faverage=True,
         tmin=0.0,
         mt_adaptive=False,
@@ -239,6 +279,40 @@ class FeatureExtraction:
         mt_adaptive=False,
         n_jobs=1
         )
+
+        conn_overall_beta= spectral_connectivity_epochs(
+        beta_epochs,
+        method= "dpli",
+        mode= "multitaper",
+        sfreq= sfreq,
+        fmin= ffbmin,
+        fmax= ffbmax,
+        faverage=True,
+        tmin=0.0,
+        mt_adaptive=False,
+        n_jobs=1
+        )
+
+        dpli_matrix_OB = conn_overall_beta.get_data(output="dense").squeeze()
+
+        dpli_matrix_OA= dpli_matrix_OB[:-7, :-7]
+        
+        full_matrix_OB=dpli_matrix_OB+dpli_matrix_OB.T
+
+        tril_idx_OB = np.tril_indices_from(full_matrix_OB, k=-1)
+
+        dpli_features_OB = full_matrix_OB[tril_idx_OB]
+        #
+        #
+        dpli_matrix_FB = conn_frontal_beta.get_data(output="dense").squeeze()
+
+        full_matrix_FB=dpli_matrix_FB+dpli_matrix_FB.T
+
+        tril_idx_FB = np.tril_indices_from(full_matrix_FB, k=-1)
+
+        frontal_dpli_features_FB = full_matrix_FB[tril_idx_FB]
+        #
+        #
         dpli_matrix_FA = conn_frontal_alpha.get_data(output="dense").squeeze()
 
         full_matrix_FA=dpli_matrix_FA+dpli_matrix_FA.T
@@ -371,7 +445,7 @@ class FeatureExtraction:
         np.fill_diagonal(pli_matrix_OT, 0)
 
         dpli_features_OT = full_matrix_OT[tril_idx_OT]
-        
+        OT_ch_names = theta_epochs.ch_names[:-7]
         df_matrixOT = pd.DataFrame(full_matrix_OT, index=OT_ch_names, columns=OT_ch_names)
 
         #############################
@@ -517,11 +591,11 @@ class FeatureExtraction:
         #How close nodes are clustered together
         clustering_coefficient_OT= nx.clustering(G_OT, weight='weight')
 
-        raw_features= [fTA_assymetry, fAA_assymetry,cAA_assymetry, tAA_assymetry, 
+        raw_features= [rel_theta, rel_alpha, rel_beta, theta_alpha_rat, theta_beta_rat, alpha_beta_rat, fTA_assymetry, fAA_assymetry, fBA_assymetry, cAA_assymetry, tAA_assymetry, 
         frontalAverages, centralAverages, temporalAverages, 
-        frontal_dpli_features_FA, frontal_dpli_features_FT, frontal_dpli_features_CA, 
-        frontal_dpli_features_TA, dpli_features_OA, 
-        dpli_features_OT,node_strengthFA, betweenness_central_FA,current_betweenness_central_FA, 
+        frontal_dpli_features_FA, frontal_dpli_features_FT, frontal_dpli_features_FB, frontal_dpli_features_CA, 
+        frontal_dpli_features_TA, dpli_features_OA,  
+        dpli_features_OT, dpli_features_OB, node_strengthFA, betweenness_central_FA,current_betweenness_central_FA, 
         current_flow_closeness_central_FA, clustering_coefficient_FA, node_strengthFT, 
         betweenness_central_FT, current_betweenness_central_FT, current_flow_closeness_central_FT,
         clustering_coefficient_FT, node_strengthCA, betweenness_central_CA, current_betweenness_central_CA,
@@ -542,6 +616,7 @@ class FeatureExtraction:
             print(f"Group {i+1}: Features {start}–{end}")
 
             start = end + 1
+        
         featuresArray = np.concatenate([
             np.asarray(
                 [x[k] for k in sorted(x)] if isinstance(x, dict) else x,

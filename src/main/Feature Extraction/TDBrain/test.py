@@ -11,10 +11,8 @@ channel_names = raw.ch_names[:-7]
 
 n_channels = len(channel_names)
 
-# Same lower-triangle ordering as Features.py
 rows, cols = np.tril_indices(n_channels, k=-1)
 
-# Feature numbers from your ReliefF results
 top_alpha = [377, 382, 386, 378, 375, 376, 390, 379]
 top_theta = [715, 719]
 

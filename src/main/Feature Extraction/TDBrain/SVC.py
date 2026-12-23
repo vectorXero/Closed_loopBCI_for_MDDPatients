@@ -5,33 +5,17 @@ from sklearn.pipeline import make_pipeline
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 from pathlib import Path
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 import Features
+import demographics
 import pandas as pd
 from skrebate import ReliefF
-from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import Pipeline
-
-
-clf_linear = make_pipeline(
-    StandardScaler(),
-    SVC(kernel="linear")
-)
-
-clf_rbf = make_pipeline(
-    StandardScaler(),
-    SVC(kernel="rbf")
-)
-
-clf_linear_selected = make_pipeline(
-    StandardScaler(),
-    SVC(kernel="linear")
-)
-
-clf_rbf_selected = make_pipeline(
-    StandardScaler(),
-    SVC(kernel="rbf")
-)
+from sklearn.model_selection import StratifiedKFold, cross_val_score, cross_val_predict
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve, auc
+import matplotlib.pyplot as plt
+import joblib
+from pathlib import Path
+from sklearn.metrics import ConfusionMatrixDisplay
 
 hsub_87957837 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\Healthy\sub-87957837\ses-1\eeg\sub-87957837_ses-1_task-restEC_eeg.bdf'
 hsub_87957881 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\Healthy\sub-87957881\ses-1\eeg\sub-87957881_ses-1_task-restEC_eeg.bdf'
@@ -417,8 +401,6 @@ mdd_paths = [val for name, val in globals().items() if name.startswith("msub_")]
 
 cache_file = Path(__file__).resolve().parent / "eeg_features.npz"
 
-
-
 if cache_file.exists():
 
     print("Loading saved features...")
@@ -435,24 +417,27 @@ else:
     print("Extracting features...")
 
     from Features import FeatureExtraction
+    from demographics import DemographicExtraction
 
-    # Training features
+    # Training features + demographics
     X_healthy = np.array([
-        FeatureExtraction.getFeatures(path)
+        np.concatenate([
+            FeatureExtraction.getFeatures(path),
+            DemographicExtraction.getDemographics(path)
+        ])
         for path in healthy_paths
     ])
 
     X_mdd = np.array([
-        FeatureExtraction.getFeatures(path)
+        np.concatenate([
+            FeatureExtraction.getFeatures(path),
+            DemographicExtraction.getDemographics(path)
+        ])
         for path in mdd_paths
     ])
 
     X = np.vstack((X_healthy, X_mdd))
-
-    y = np.concatenate((
-        np.zeros(len(X_healthy)),
-        np.ones(len(X_mdd))
-    ))
+    y = np.concatenate((np.zeros(len(X_healthy)), np.ones(len(X_mdd))))
 
     # Testing paths
     healthyt_paths = [
@@ -465,23 +450,25 @@ else:
         if name.startswith("mtsub_")
     ]
 
-    # Testing features
+    # Testing features + demographics
     Xh_predict = np.array([
-        FeatureExtraction.getFeatures(path)
+        np.concatenate([
+            FeatureExtraction.getFeatures(path),
+            DemographicExtraction.getDemographics(path)
+        ])
         for path in healthyt_paths
     ])
 
     Xm_predict = np.array([
-        FeatureExtraction.getFeatures(path)
+        np.concatenate([
+            FeatureExtraction.getFeatures(path),
+            DemographicExtraction.getDemographics(path)
+        ])
         for path in mddt_paths
     ])
 
     Xp = np.vstack((Xh_predict, Xm_predict))
-
-    yp = np.concatenate((
-        np.zeros(len(Xh_predict)),
-        np.ones(len(Xm_predict))
-    ))
+    yp = np.concatenate((np.zeros(len(Xh_predict)), np.ones(len(Xm_predict))))
 
     # Save corrected features
     np.savez_compressed(
@@ -494,80 +481,54 @@ else:
 
     print("Features saved!")
 
-fs= ReliefF(n_features_to_select= 300, n_neighbors=10)
-fs.fit(X, y)
 
-feature_names = [
-    f"Feature_{i+1}"
-    for i in range(X.shape[1])
-]
-scores= fs.feature_importances_
-sorted_indices = np.argsort(scores)[::-1]
+# 1. Combine all 270 subjects (pure EEG features, excluding last 2 demographic cols)
+X_all_270 = np.vstack((X[:, :-2], Xp[:, :-2]))
+y_all_270 = np.concatenate((y, yp))
 
-results = pd.DataFrame({
-    "Feature Name": np.array(feature_names)[sorted_indices],
-    "Importance Score": scores[sorted_indices],
-    "Rank": np.arange(1, len(scores) + 1)
-})
+print(f"Total Cohort: {X_all_270.shape[0]} subjects | Features: {X_all_270.shape[1]}")
 
-X_selected= fs.transform(X)
-Xp_selected= fs.transform(Xp)
+# 2. Leak-free pipeline (StandardScaler -> ReliefF -> Linear SVC)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
+model_270 = Pipeline([
+    ("scaler", StandardScaler()),
+    ("relief", ReliefF(n_features_to_select=500, n_neighbors=10)),
+    ("svm", SVC(kernel="linear", C=0.01))
+])
 
-"""
-clf_linear.fit(X, y)
-clf_rbf.fit(X,y)
-clf_linear_selected.fit(X_selected, y)
-clf_rbf_selected.fit(X_selected,y)
+scores = cross_val_score(model_270, X_all_270, y_all_270, cv=cv, scoring="accuracy", n_jobs=-1)
+oof_preds = cross_val_predict(model_270, X_all_270, y_all_270, cv=cv, n_jobs=-1)
+oof_scores = cross_val_predict(model_270, X_all_270, y_all_270, cv=cv, method="decision_function", n_jobs=-1)
 
-pred_linear= clf_linear.predict(Xp)
-pred_rbf= clf_rbf.predict(Xp)
-pred_linear_selected= clf_linear_selected.predict(Xp_selected)
-pred_rbf_selected= clf_rbf_selected.predict(Xp_selected)
+print(f"\n5-Fold CV Accuracy (All 270 Subjects): {scores.mean() * 100:.2f}% (± {scores.std() * 100:.2f}%)")
+print(f"5-Fold CV ROC-AUC:                      {roc_auc_score(y_all_270, oof_scores):.4f}")
+print("\nClassification Report:")
+print(classification_report(y_all_270, oof_preds, target_names=["Healthy", "MDD"]))
+print("Confusion Matrix (Rows=Actual, Cols=Predicted):")
+print(confusion_matrix(y_all_270, oof_preds))
 
-print("\n========== SVM ACCURACY COMPARISON ==========")
+# 1. Fit the pipeline on all 270 subjects so it learns from 100% of your data
+model_270.fit(X_all_270, y_all_270)
 
-print(
-    f"Linear SVM + ReliefF ({X_selected.shape[1]} features): "
-    f"{accuracy_score(yp, pred_linear_selected) * 100:.2f}%"
+# 2. Save the fitted pipeline right next to your script
+model_path = Path(__file__).resolve().parent / "mdd_eeg_decoder_270.joblib"
+joblib.dump(model_270, model_path)
+
+print(f"Model saved successfully to: {model_path}")
+
+fig, ax= plt.subplots(figsize=(5,4), dpi=100)
+
+ConfusionMatrixDisplay.from_predictions(
+    y_all_270,
+    oof_preds,
+    display_labels= ["Healthy","MDD"],
+    cmap= "Purples",
+    ax=ax
 )
 
-print(
-    f"RBF SVM + ReliefF ({X_selected.shape[1]} features): "
-    f"{accuracy_score(yp, pred_rbf_selected) * 100:.2f}%"
-)
+plt.title("5-Fold CV Confusion Matrix (n= 270)")
 
-print("============================================")
-"""
-cv = StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=42
-)
-
-feature_counts = [500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1161]
-
-for n in feature_counts:
-
-    pipeline = Pipeline([
-        ("relief", ReliefF(
-            n_features_to_select=n,
-            n_neighbors=10
-        )),
-        ("scaler", StandardScaler()),
-        ("svm", SVC(kernel="linear"))
-    ])
-
-    scores = cross_val_score(
-        pipeline,
-        X,
-        y,
-        cv=cv,
-        scoring="accuracy"
-    )
-
-    print(
-        f"{n} features: "
-        f"{scores.mean() * 100:.2f}% "
-        f"(± {scores.std() * 100:.2f}%)"
-    )
+plt.tight_layout()
+plt.savefig("confusion_matrx_270cv.png")
+plt.show()
