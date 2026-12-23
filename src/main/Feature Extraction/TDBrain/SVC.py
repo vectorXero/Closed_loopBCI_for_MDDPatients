@@ -539,6 +539,8 @@ for seed in range(repeats):
     all_y_test.extend(y_test)
     all_y_pred.extend(y_pred)
 
+    joblib.dump(model, "SVM_Model" + str(seed) + ".joblib")
+                
     fpr, tpr, _ = roc_curve(y_test, y_scores)
 
     ax_mean_roc.plot(fpr, tpr, color="royalblue", alpha=0.25, lw=1)

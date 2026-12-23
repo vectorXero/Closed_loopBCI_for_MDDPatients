@@ -1,0 +1,1 @@
+We conducted 10 splits and saved each model. Internally with training data, 5-fold cross-validation was done.
