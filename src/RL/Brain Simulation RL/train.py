@@ -2,7 +2,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from environment import TVBEnvironment, TVBEnvironmnet 
+from environment import TVBEnvironment
 from world_model import WorldModel
 
 
@@ -50,7 +50,7 @@ actions = F.one_hot(
 )
 
 next_states = torch.tensor(
-    np.asarray(states),
+    np.asarray(next_states),
     dtype=torch.float32
 )
 

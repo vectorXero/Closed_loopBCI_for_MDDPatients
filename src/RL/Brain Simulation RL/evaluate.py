@@ -4,14 +4,14 @@ from agent import PlanningAgent
 
 env = TVBEnvironment()
 
-agent = PlanningAgent
+agent = PlanningAgent()
 
 state, _= env.reset(seed=42)
 
 
 for session in range(5):
 
-    actin = agent.choose_action(state)
+    action = agent.choose_action(state)
 
     next_state, reward, terminated, truncated, info = (
         env.step(action)
@@ -33,4 +33,4 @@ for session in range(5):
         break
 
 
-    env.close()
+env.close()

@@ -52,7 +52,7 @@ class TVBBrain:
                 times.append(float(time))
                 
                 signals.append(
-                    data[0, 0, :, 0].copy()
+                    data[0, :, 0].copy()
                 )
         times = np.array(times)
 

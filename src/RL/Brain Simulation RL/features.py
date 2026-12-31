@@ -9,12 +9,19 @@ def extract_band_power(times, signals):
 
     sampling_rate = 1000.0 / dt_ms  # Convert dt from ms to Hz
 
+    nperseg = min(
+        len(signals),
+        max(4096, int(np.ceil(sampling_rate / 2.0)))
+    )
+
     frequencies, psd = welch ( #estimates the power spectral density (psd) 
         signals, 
         fs=sampling_rate, 
         axis=0,
-        nperseg=min (4096, len(signals))
+        nperseg=nperseg
         )
+
+    
 
     bands = {
         "theta": (4.0, 8.0),
@@ -46,9 +53,9 @@ def extract_band_power(times, signals):
             float(np.mean(power))
         )
 
-        return np.asarray(
-            features,
-            dtype=np.float32
-        )
+    return np.asarray(
+        features,
+        dtype=np.float32
+    )
 
 # Averaging psd across regions produces a compact 3D observation, yet it disregards regional information. Later, it is essential to account for this, as the agent needs to distinguish responses 

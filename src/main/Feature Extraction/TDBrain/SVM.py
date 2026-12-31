@@ -225,31 +225,26 @@ msub_88005849 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\su
 msub_88005941 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88005941\ses-1\eeg\sub-88005941_ses-1_task-restEC_eeg.bdf'
 msub_88005985 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88005985\ses-1\eeg\sub-88005985_ses-1_task-restEC_eeg.bdf'
 msub_88006161 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88006161\ses-1\eeg\sub-88006161_ses-1_task-restEC_eeg.bdf'
-msub_88006161 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88006161\ses-2\eeg\sub-88006161_ses-2_task-restEC_eeg.bdf'
 msub_88006209 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88006209\ses-1\eeg\sub-88006209_ses-1_task-restEC_eeg.bdf'
 msub_88006477 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88006477\ses-1\eeg\sub-88006477_ses-1_task-restEC_eeg.bdf'
 msub_88008321 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88008321\ses-1\eeg\sub-88008321_ses-1_task-restEC_eeg.bdf'
 msub_88008681 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88008681\ses-1\eeg\sub-88008681_ses-1_task-restEC_eeg.bdf'
 msub_88009901 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88009901\ses-1\eeg\sub-88009901_ses-1_task-restEC_eeg.bdf'
-msub_88009901 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88009901\ses-2\eeg\sub-88009901_ses-2_task-restEC_eeg.bdf'
 msub_88010033 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88010033\ses-1\eeg\sub-88010033_ses-1_task-restEC_eeg.bdf'
 msub_88010709 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88010709\ses-1\eeg\sub-88010709_ses-1_task-restEC_eeg.bdf'
 msub_88010753 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88010753\ses-1\eeg\sub-88010753_ses-1_task-restEC_eeg.bdf'
 msub_88010929 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88010929\ses-1\eeg\sub-88010929_ses-1_task-restEC_eeg.bdf'
 msub_88010981 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88010981\ses-1\eeg\sub-88010981_ses-1_task-restEC_eeg.bdf'
-msub_88010981 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88010981\ses-2\eeg\sub-88010981_ses-2_task-restEC_eeg.bdf'
 msub_88011113 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88011113\ses-1\eeg\sub-88011113_ses-1_task-restEC_eeg.bdf'
 msub_88011833 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88011833\ses-1\eeg\sub-88011833_ses-1_task-restEC_eeg.bdf'
 msub_88012053 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88012053\ses-1\eeg\sub-88012053_ses-1_task-restEC_eeg.bdf'
 msub_88012461 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88012461\ses-1\eeg\sub-88012461_ses-1_task-restEC_eeg.bdf'
-msub_88012461 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88012461\ses-2\eeg\sub-88012461_ses-2_task-restEC_eeg.bdf'
 msub_88012817 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88012817\ses-1\eeg\sub-88012817_ses-1_task-restEC_eeg.bdf'
 msub_88013177 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88013177\ses-1\eeg\sub-88013177_ses-1_task-restEC_eeg.bdf'
 msub_88013813 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88013813\ses-1\eeg\sub-88013813_ses-1_task-restEC_eeg.bdf'
 msub_88013905 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88013905\ses-1\eeg\sub-88013905_ses-1_task-restEC_eeg.bdf'
 msub_88017317 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88017317\ses-1\eeg\sub-88017317_ses-1_task-restEC_eeg.bdf'
 msub_88017409 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88017409\ses-1\eeg\sub-88017409_ses-1_task-restEC_eeg.bdf'
-msub_88017409 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88017409\ses-2\eeg\sub-88017409_ses-2_task-restEC_eeg.bdf'
 msub_88017765 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88017765\ses-1\eeg\sub-88017765_ses-1_task-restEC_eeg.bdf'
 msub_88019569 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88019569\ses-1\eeg\sub-88019569_ses-1_task-restEC_eeg.bdf'
 msub_88020381 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88020381\ses-1\eeg\sub-88020381_ses-1_task-restEC_eeg.bdf'
@@ -259,11 +254,8 @@ msub_88020917 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\su
 msub_88021101 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88021101\ses-1\eeg\sub-88021101_ses-1_task-restEC_eeg.bdf'
 msub_88021321 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88021321\ses-1\eeg\sub-88021321_ses-1_task-restEC_eeg.bdf'
 msub_88022089 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88022089\ses-1\eeg\sub-88022089_ses-1_task-restEC_eeg.bdf'
-msub_88022089 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88022089\ses-2\eeg\sub-88022089_ses-2_task-restEC_eeg.bdf'
-msub_88022133 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88022133\ses-2\eeg\sub-88022133_ses-2_task-restEC_eeg.bdf'
 msub_88022765 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88022765\ses-1\eeg\sub-88022765_ses-1_task-restEC_eeg.bdf'
 msub_88023125 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88023125\ses-1\eeg\sub-88023125_ses-1_task-restEC_eeg.bdf'
-msub_88023125 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88023125\ses-2\eeg\sub-88023125_ses-2_task-restEC_eeg.bdf'
 msub_88023485 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88023485\ses-1\eeg\sub-88023485_ses-1_task-restEC_eeg.bdf'
 msub_88023529 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88023529\ses-1\eeg\sub-88023529_ses-1_task-restEC_eeg.bdf'
 msub_88024697 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88024697\ses-1\eeg\sub-88024697_ses-1_task-restEC_eeg.bdf'
@@ -273,7 +265,6 @@ msub_88025061 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\su
 msub_88025281 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88025281\ses-1\eeg\sub-88025281_ses-1_task-restEC_eeg.bdf'
 msub_88025685 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88025685\ses-1\eeg\sub-88025685_ses-1_task-restEC_eeg.bdf'
 msub_88026005 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88026005\ses-1\eeg\sub-88026005_ses-1_task-restEC_eeg.bdf'
-msub_88026321 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88026321\ses-2\eeg\sub-88026321_ses-2_task-restEC_eeg.bdf'
 msub_88026409 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88026409\ses-1\eeg\sub-88026409_ses-1_task-restEC_eeg.bdf'
 msub_88026769 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88026769\ses-1\eeg\sub-88026769_ses-1_task-restEC_eeg.bdf'
 msub_88026857 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88026857\ses-1\eeg\sub-88026857_ses-1_task-restEC_eeg.bdf'
@@ -298,7 +289,6 @@ msub_88038069 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\su
 msub_88039057 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88039057\ses-1\eeg\sub-88039057_ses-1_task-restEC_eeg.bdf'
 msub_88039417 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88039417\ses-1\eeg\sub-88039417_ses-1_task-restEC_eeg.bdf'
 msub_88039773 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88039773\ses-1\eeg\sub-88039773_ses-1_task-restEC_eeg.bdf'
-msub_88041397 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88041397\ses-2\eeg\sub-88041397_ses-2_task-restEC_eeg.bdf'
 msub_88041665 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88041665\ses-1\eeg\sub-88041665_ses-1_task-restEC_eeg.bdf'
 msub_88042749 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88042749\ses-1\eeg\sub-88042749_ses-1_task-restEC_eeg.bdf'
 msub_88042837 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88042837\ses-1\eeg\sub-88042837_ses-1_task-restEC_eeg.bdf'
@@ -312,11 +302,9 @@ msub_88044681 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\su
 msub_88045085 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88045085\ses-1\eeg\sub-88045085_ses-1_task-restEC_eeg.bdf'
 msub_88045353 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88045353\ses-1\eeg\sub-88045353_ses-1_task-restEC_eeg.bdf'
 msub_88045713 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88045713\ses-1\eeg\sub-88045713_ses-1_task-restEC_eeg.bdf'
-msub_88045713 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88045713\ses-2\eeg\sub-88045713_ses-2_task-restEC_eeg.bdf'
 msub_88045809 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88045809\ses-1\eeg\sub-88045809_ses-1_task-restEC_eeg.bdf'
 msub_88046257 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88046257\ses-1\eeg\sub-88046257_ses-1_task-restEC_eeg.bdf'
 msub_88062545 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\MDD\sub-88062545\ses-1\eeg\sub-88062545_ses-1_task-restEC_eeg.bdf'
-
 
 htsub_87963053 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963053\ses-1\eeg\sub-87963053_ses-1_task-restEC_eeg.bdf'
 htsub_87963145 = r'C:\Users\devsi\Downloads\ISEF 2027 Figures\Data\TDBrain\HealthyTesting\sub-87963145\ses-1\eeg\sub-87963145_ses-1_task-restEC_eeg.bdf'
@@ -483,6 +471,7 @@ else:
 
     print("Features saved!")
 
+
 X_270= np.vstack((X[:, :-2], Xp[: , :-2]))
 y_270= np.concatenate((y, yp))
 
@@ -550,10 +539,10 @@ for seed in range(repeats):
 
     fig_ind_roc, ax_ind_roc = plt.subplots(figsize=(5, 4.5), dpi=150)
     ax_ind_roc.plot(
-        fpr, tpr, color="royalblue", lw=2, label=f"AUC = {auc:.4f}"
+        fpr, tpr, color="green", lw=2, label=f"AUC = {auc:.4f}"
     )
     ax_ind_roc.plot([0, 1], [0, 1], linestyle="--", color="gray", lw=1)
-    ax_ind_roc.set_title(f"Split {seed+1:02d} ROC Curve (Acc: {acc*100:.2f}%)")
+    ax_ind_roc.set_title(f"Split {seed+1:02d} ROC Curve (Acc: {acc*100:.2f}%)", fontweight="bold")
     ax_ind_roc.set_xlabel("False Positive Rate")
     ax_ind_roc.set_ylabel("True Positive Rate")
     ax_ind_roc.legend(loc="lower right")
@@ -561,16 +550,16 @@ for seed in range(repeats):
     fig_ind_roc.savefig(out_dir / f"roc_split_{seed+1:02d}.png")
     plt.close(fig_ind_roc)  # Closes in background so 10 windows don't pop up
 
-    fig_ind_cm, ax_ind_cm = plt.subplots(figsize=(4.5, 4), dpi=150)
+    fig_ind_cm, ax_ind_cm = plt.subplots(figsize=(5, 4.5), dpi=300)
     ConfusionMatrixDisplay.from_predictions(
         y_test,
         y_pred,
         display_labels=["Healthy", "MDD"],
-        cmap="Blues",
+        cmap="Greens",
         ax=ax_ind_cm,
-        colorbar=False,
+        colorbar=True,
     )
-    ax_ind_cm.set_title(f"Split {seed+1:02d} Confusion Matrix (n=76)")
+    ax_ind_cm.set_title(f"Split {seed+1:02d} Confusion Matrix (n=76)\nAccuracy:{acc*100:.2f}%",fontweight="bold")
     fig_ind_cm.tight_layout()
     fig_ind_cm.savefig(out_dir / f"cm_split_{seed+1:02d}.png")
     plt.close(fig_ind_cm)
@@ -682,6 +671,8 @@ fig_cm.tight_layout()
 fig_cm.savefig("summary_confusion_matrix.png", dpi=300)
 
 
+
+#2D PCA Projection
 X_train_sel = model.named_steps["relief"].transform(
     model.named_steps["scaler"].transform(X_train)
 )
